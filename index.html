@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Product Portfolio — Ratnapriya Rai</title>
+  <style>
+    :root {
+      --green:      #1b844a;
+      --green-dark: #156638;
+      --green-light:#e8f5ee;
+      --blue:       #3d5ccf;
+      --blue-light: #eef1fb;
+      --dark:       #353849;
+      --dark-60:    rgba(53,56,73,0.6);
+      --gray-100:   #f0f2f5;
+      --gray-200:   #e2e6ea;
+      --white:      #ffffff;
+      --radius:     16px;
+      --shadow:     0 4px 24px rgba(0,0,0,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--gray-100); color: var(--dark); min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--white); border-bottom: 1px solid var(--gray-200);
+      padding: 0 32px;
+    }
+    .header-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .name {
+      font-size: 18px; font-weight: 700; color: var(--dark);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .name-avatar {
+      width: 36px; height: 36px; background: var(--green);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; color: white; font-weight: 800; font-size: 15px;
+    }
+    .header-tag {
+      font-size: 13px; font-weight: 500; color: var(--dark-60);
+      background: var(--gray-100); padding: 4px 12px;
+      border-radius: 20px; border: 1px solid var(--gray-200);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #f0faf4 0%, #e8f5ee 40%, #eef1fb 100%);
+      padding: 64px 32px 56px; text-align: center;
+    }
+    .hero-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--green-light); color: var(--green);
+      font-size: 12px; font-weight: 700; padding: 4px 14px;
+      border-radius: 20px; margin-bottom: 20px; letter-spacing: 0.5px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 44px); font-weight: 800;
+      color: var(--dark); line-height: 1.15; margin-bottom: 14px;
+    }
+    .hero h1 span { color: var(--green); }
+    .hero p {
+      font-size: 17px; color: var(--dark-60); max-width: 540px;
+      margin: 0 auto; line-height: 1.65;
+    }
+
+    /* ── Projects grid ── */
+    .projects {
+      max-width: 960px; margin: 0 auto;
+      padding: 56px 32px 80px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+    }
+    @media (max-width: 700px) {
+      .projects { grid-template-columns: 1fr; padding: 36px 20px 60px; }
+      .hero { padding: 48px 20px 44px; }
+    }
+
+    /* ── Project card ── */
+    .card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform .2s, box-shadow .2s;
+      border: 1px solid var(--gray-200);
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.14); }
+
+    .card-preview {
+      height: 200px; display: flex; align-items: center; justify-content: center;
+      font-size: 64px; position: relative; overflow: hidden;
+    }
+    .card-preview.green-bg {
+      background: linear-gradient(135deg, #e8f5ee 0%, #d4eddf 100%);
+    }
+    .card-preview.blue-bg {
+      background: linear-gradient(135deg, #eef1fb 0%, #dde3f8 100%);
+    }
+    .card-preview-label {
+      position: absolute; top: 12px; left: 12px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+      padding: 4px 10px; border-radius: 20px;
+    }
+    .label-green { background: var(--green-light); color: var(--green); }
+    .label-blue  { background: var(--blue-light);  color: var(--blue);  }
+
+    .card-body { padding: 24px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .card-title { font-size: 20px; font-weight: 700; color: var(--dark); line-height: 1.25; }
+    .card-desc  { font-size: 14px; color: var(--dark-60); line-height: 1.65; flex: 1; }
+
+    .card-tags {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;
+    }
+    .tag {
+      font-size: 11px; font-weight: 600; padding: 3px 10px;
+      border-radius: 20px; background: var(--gray-100); color: var(--dark-60);
+      border: 1px solid var(--gray-200);
+    }
+
+    .card-cta {
+      display: block; text-align: center; margin: 0 24px 24px;
+      padding: 12px; border-radius: 30px;
+      font-size: 14px; font-weight: 700; text-decoration: none;
+      transition: background .15s, opacity .15s;
+    }
+    .cta-green { background: var(--green); color: white; }
+    .cta-green:hover { background: var(--green-dark); }
+    .cta-blue  { background: var(--blue);  color: white; }
+    .cta-blue:hover  { opacity: 0.88; }
+
+    /* ── Skills section ── */
+    .skills-section {
+      background: var(--white); border-top: 1px solid var(--gray-200);
+      padding: 48px 32px;
+    }
+    .skills-inner { max-width: 960px; margin: 0 auto; }
+    .skills-inner h2 {
+      font-size: 22px; font-weight: 700; margin-bottom: 24px; text-align: center;
+    }
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .skill-item {
+      background: var(--gray-100); border-radius: 12px;
+      padding: 16px; border: 1px solid var(--gray-200); text-align: center;
+    }
+    .skill-item .skill-icon { font-size: 28px; margin-bottom: 8px; }
+    .skill-item .skill-name { font-size: 13px; font-weight: 600; color: var(--dark); }
+    .skill-item .skill-sub  { font-size: 12px; color: var(--dark-60); margin-top: 2px; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 28px 32px;
+      font-size: 13px; color: var(--dark-60);
+      background: var(--gray-100); border-top: 1px solid var(--gray-200);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="name">
+      <div class="name-avatar">R</div>
+      Ratnapriya Rai
+    </div>
+    <span class="header-tag">AI Product Portfolio</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-label">✦ Product &amp; AI Demos</div>
+  <h1>Building <span>AI-Powered</span><br>Product Experiences</h1>
+  <p>A collection of interactive prototypes showcasing AI-driven search, conversational UX, and fintech intelligence tools — built with vanilla HTML, CSS, and JavaScript.</p>
+</section>
+
+<div class="projects">
+
+  <!-- Project 1: AI Store Search -->
+  <div class="card">
+    <div class="card-preview green-bg">
+      <span class="card-preview-label label-green">✦ Live Prototype</span>
+      🔍
+    </div>
+    <div class="card-body">
+      <div class="card-title">AI-Powered Smart Store Search</div>
+      <div class="card-desc">
+        Amazon Rufus-inspired conversational store locator. Natural language queries, fuzzy typo matching, intent detection, geolocation, and a multi-step financing flow — all in a single HTML file.
+      </div>
+      <div class="card-tags">
+        <span class="tag">Conversational AI</span>
+        <span class="tag">NLP / Intent Detection</span>
+        <span class="tag">Fuzzy Search</span>
+        <span class="tag">LTO · RIC · Loan Flow</span>
+        <span class="tag">Geolocation</span>
+      </div>
+    </div>
+    <a href="store-search.html" class="card-cta cta-green">Launch Demo →</a>
+  </div>
+
+  <!-- Project 2: BNPL Competitive Analysis -->
+  <div class="card">
+    <div class="card-preview blue-bg">
+      <span class="card-preview-label label-blue">📊 Research Report</span>
+      📈
+    </div>
+    <div class="card-body">
+      <div class="card-title">BNPL &amp; LTO Competitive Intelligence</div>
+      <div class="card-desc">
+        AI-generated competitive landscape analysis benchmarking LTO and BNPL players across trust metrics, revenue scale, regulatory posture, and strategic positioning.
+      </div>
+      <div class="card-tags">
+        <span class="tag">Competitive Analysis</span>
+        <span class="tag">BNPL / LTO</span>
+        <span class="tag">Fintech Strategy</span>
+        <span class="tag">Market Positioning</span>
+        <span class="tag">AI Research</span>
+      </div>
+    </div>
+    <a href="bnpl-report.html" class="card-cta cta-blue">View Report →</a>
+  </div>
+
+</div>
+
+<section class="skills-section">
+  <div class="skills-inner">
+    <h2>Tools &amp; Capabilities Demonstrated</h2>
+    <div class="skills-grid">
+      <div class="skill-item">
+        <div class="skill-icon">🤖</div>
+        <div class="skill-name">Conversational AI</div>
+        <div class="skill-sub">Intent detection, state machine, NLP</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-icon">🔍</div>
+        <div class="skill-name">Fuzzy Search</div>
+        <div class="skill-sub">Levenshtein distance, typo tolerance</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-icon">💳</div>
+        <div class="skill-name">Fintech Flows</div>
+        <div class="skill-sub">LTO · RIC · Loan selection UX</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-icon">📊</div>
+        <div class="skill-name">Competitive Intel</div>
+        <div class="skill-sub">AI-assisted market research</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-icon">🎨</div>
+        <div class="skill-name">Product Design</div>
+        <div class="skill-sub">No-framework UI / UX prototyping</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-icon">📍</div>
+        <div class="skill-name">Geolocation</div>
+        <div class="skill-sub">Browser API + reverse geocoding</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Built with Claude · Ratnapriya Rai · AI Product Portfolio
+</footer>
+
+</body>
+</html>

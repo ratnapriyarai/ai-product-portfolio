@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BNPL & LTO Competitive Landscape Analysis</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fa; color: #1a1a2e; }
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #0f3460 0%, #16213e 100%); color: white; border-radius: 12px; padding: 36px 40px; margin-bottom: 32px; }
+  .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .header p { opacity: 0.8; font-size: 14px; }
+  .header .meta { margin-top: 16px; display: flex; gap: 24px; font-size: 13px; opacity: 0.7; }
+
+  /* Section */
+  .section { background: white; border-radius: 12px; padding: 28px 32px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .section h2 { font-size: 18px; font-weight: 700; color: #0f3460; margin-bottom: 20px; border-bottom: 2px solid #e8f0fe; padding-bottom: 10px; }
+  .section h3 { font-size: 15px; font-weight: 600; color: #333; margin: 20px 0 10px; }
+
+  /* Tier hierarchy */
+  .tier-grid { display: flex; flex-direction: column; gap: 16px; }
+  .tier { border-radius: 10px; padding: 18px 22px; border-left: 5px solid; }
+  .tier-1 { background: #fff8e1; border-color: #f9a825; }
+  .tier-2 { background: #e8f5e9; border-color: #2e7d32; }
+  .tier-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; opacity: 0.6; }
+  .tier-companies { display: flex; flex-wrap: wrap; gap: 10px; }
+  .company-chip { display: flex; align-items: center; gap: 8px; background: white; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .company-chip .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .snap-chip { background: #0f3460; color: white; }
+  .snap-chip .dot { background: #4fc3f7; }
+  .affirm-dot { background: #5c6bc0; }
+  .klarna-dot { background: #ffb3c1; border: 2px solid #e91e63; }
+  .afterpay-dot { background: #b9f6ca; border: 2px solid #00c853; }
+  .prog-dot { background: #ff8f00; }
+  .acima-dot { background: #ef5350; }
+
+  /* Scorecard table */
+  .scorecard { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .scorecard th { background: #0f3460; color: white; padding: 10px 14px; text-align: left; font-weight: 600; }
+  .scorecard th:first-child { border-radius: 6px 0 0 0; }
+  .scorecard th:last-child { border-radius: 0 6px 0 0; }
+  .scorecard td { padding: 11px 14px; border-bottom: 1px solid #eef0f5; vertical-align: middle; }
+  .scorecard tr:hover td { background: #f8f9ff; }
+  .scorecard tr.snap-row td { background: #e8f0fe; font-weight: 600; }
+  .scorecard tr.snap-row td:first-child { border-left: 4px solid #0f3460; }
+
+  /* Score badges */
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+  .badge-green { background: #e8f5e9; color: #2e7d32; }
+  .badge-yellow { background: #fff8e1; color: #f57f17; }
+  .badge-red { background: #ffebee; color: #c62828; }
+  .badge-gray { background: #f5f5f5; color: #616161; }
+  .badge-blue { background: #e3f2fd; color: #1565c0; }
+
+  /* Stars */
+  .stars { color: #f9a825; letter-spacing: 2px; }
+
+  /* Positioning map */
+  .pos-map { position: relative; background: #f8f9ff; border-radius: 10px; border: 1px solid #e0e6ff; height: 340px; overflow: hidden; }
+  .pos-axis-x { position: absolute; bottom: 50%; left: 0; right: 0; border-top: 1px dashed #bbb; }
+  .pos-axis-y { position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #bbb; }
+  .pos-label-x-l { position: absolute; bottom: 12px; left: 14px; font-size: 11px; color: #888; font-weight: 600; }
+  .pos-label-x-r { position: absolute; bottom: 12px; right: 14px; font-size: 11px; color: #888; font-weight: 600; }
+  .pos-label-y-t { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #888; font-weight: 600; }
+  .pos-label-y-b { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #888; font-weight: 600; }
+  .pos-dot { position: absolute; transform: translate(-50%, 50%); }
+  .pos-dot .circle { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: white; cursor: default; }
+  .pos-dot .label { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; white-space: nowrap; color: #333; }
+
+  /* Strengths/Weaknesses */
+  .sw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .sw-card { border-radius: 8px; padding: 16px; }
+  .sw-s { background: #e8f5e9; }
+  .sw-w { background: #ffebee; }
+  .sw-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .sw-card ul { padding-left: 18px; }
+  .sw-card ul li { font-size: 13px; margin-bottom: 5px; line-height: 1.5; }
+
+  /* Company profile cards */
+  .company-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .company-card { border-radius: 10px; border: 1px solid #e0e6ff; padding: 18px; background: white; }
+  .company-card.snap { border: 2px solid #0f3460; background: #f0f4ff; }
+  .company-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .company-card .sub { font-size: 11px; color: #888; margin-bottom: 12px; }
+  .company-card .stat { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid #f0f0f0; }
+  .company-card .stat:last-child { border-bottom: none; }
+  .company-card .stat span:first-child { color: #666; }
+  .company-card .stat span:last-child { font-weight: 600; }
+
+  /* Implications */
+  .implication { background: #e8f0fe; border-left: 4px solid #0f3460; border-radius: 0 8px 8px 0; padding: 14px 18px; margin-bottom: 12px; }
+  .implication h4 { font-size: 13px; font-weight: 700; color: #0f3460; margin-bottom: 4px; }
+  .implication p { font-size: 13px; color: #333; line-height: 1.5; }
+
+  /* Source note */
+  .source-note { font-size: 11px; color: #999; margin-top: 8px; font-style: italic; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
+  .legend-circle { width: 14px; height: 14px; border-radius: 50%; }
+
+  @media (max-width: 700px) {
+    .company-cards { grid-template-columns: 1fr; }
+    .sw-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>BNPL &amp; Lease-to-Own Competitive Hierarchy</h1>
+    <p>Positioning analysis for FlexFi — benchmarked against direct LTO competitors and BNPL incumbents</p>
+    <div class="meta">
+      <span>📅 As of March 2026</span>
+      <span>🏢 FlexFi (Internal Analysis)</span>
+      <span>📊 Based on: Stock data · Trustpilot · BBB · Market cap · Revenue</span>
+    </div>
+  </div>
+
+  <!-- TIER OVERVIEW -->
+  <div class="section">
+    <h2>🏆 Competitive Landscape — Two Tiers</h2>
+    <div class="tier-grid">
+      <div class="tier tier-1">
+        <div class="tier-label">Tier 1 — Global BNPL Incumbents (Inspiration Set)</div>
+        <div class="tier-companies">
+          <div class="company-chip"><span class="dot afterpay-dot"></span>Afterpay (Block)</div>
+          <div class="company-chip"><span class="dot klarna-dot"></span>Klarna</div>
+          <div class="company-chip"><span class="dot affirm-dot"></span>Affirm</div>
+        </div>
+        <p style="font-size:12px;margin-top:10px;color:#555;">Publicly traded, $14–20B+ market caps, national brand recognition, mainstream consumer credit products. FlexFi's inspiration set — not direct competitors.</p>
+      </div>
+      <div class="tier tier-2">
+        <div class="tier-label">Tier 2 — Lease-to-Own (LTO) Direct Arena</div>
+        <div class="tier-companies">
+          <div class="company-chip"><span class="dot prog-dot"></span>Progressive Leasing</div>
+          <div class="company-chip"><span class="dot acima-dot"></span>Acima (Upbound)</div>
+          <div class="company-chip snap-chip"><span class="dot"></span>FlexFi ← YOU</div>
+        </div>
+        <p style="font-size:12px;margin-top:10px;color:#555;">LTO/point-of-sale installment financing for credit-challenged consumers. Overlapping merchant networks, similar APR structures, and near-identical target demographics.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MASTER SCORECARD -->
+  <div class="section">
+    <h2>📊 Master Scorecard — All Six Companies</h2>
+    <table class="scorecard">
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Market Cap / Scale</th>
+          <th>Stock Trend (2025)</th>
+          <th>Trustpilot</th>
+          <th>BBB Status</th>
+          <th>Regulatory Risk</th>
+          <th>Overall Trust Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Afterpay</strong><br><span style="font-size:11px;color:#888;">Block / SQ</span></td>
+          <td>~A$21B (via Block)</td>
+          <td><span class="badge badge-yellow">Block –22% YTD</span></td>
+          <td><span class="stars">★★★★★</span><br><span style="font-size:11px;">4.7 / 5 (excellent)</span></td>
+          <td><span class="badge badge-green">Accredited ✓</span></td>
+          <td><span class="badge badge-yellow">CFPB Watch</span></td>
+          <td><span class="badge badge-green">🥇 Highest</span></td>
+        </tr>
+        <tr>
+          <td><strong>Klarna</strong><br><span style="font-size:11px;color:#888;">NYSE: KLAR</span></td>
+          <td>~$19.7B (IPO Sep 2025)</td>
+          <td><span class="badge badge-green">IPO +15% debut</span></td>
+          <td><span class="stars">★★★★</span><br><span style="font-size:11px;">4.0 / 5 (great)</span></td>
+          <td><span class="badge badge-green">A+ ✓</span></td>
+          <td><span class="badge badge-green">Low</span></td>
+          <td><span class="badge badge-green">🥈 Strong</span></td>
+        </tr>
+        <tr>
+          <td><strong>Affirm</strong><br><span style="font-size:11px;color:#888;">NASDAQ: AFRM</span></td>
+          <td>$14.6B market cap</td>
+          <td><span class="badge badge-green">$82 (+strong GMV)</span></td>
+          <td><span class="stars">★★★</span><br><span style="font-size:11px;">3.1 / 5 (poor)</span></td>
+          <td><span class="badge badge-green">A+ ✓</span></td>
+          <td><span class="badge badge-yellow">543 CFPB complaints</span></td>
+          <td><span class="badge badge-yellow">Mixed</span></td>
+        </tr>
+        <tr>
+          <td><strong>Progressive Leasing</strong><br><span style="font-size:11px;color:#888;">NYSE: PRG (PROG Holdings)</span></td>
+          <td>$1.13B market cap</td>
+          <td><span class="badge badge-red">–14% since Feb</span></td>
+          <td><span class="stars">★★★★½</span><br><span style="font-size:11px;">4.5 / 5 (excellent)</span></td>
+          <td><span class="badge badge-yellow">Listed (unconfirmed grade)</span></td>
+          <td><span class="badge badge-yellow">Hard pull controversy</span></td>
+          <td><span class="badge badge-green">Strong LTO leader</span></td>
+        </tr>
+        <tr>
+          <td><strong>Acima</strong><br><span style="font-size:11px;color:#888;">Upbound Group / RCII</span></td>
+          <td>~$1.1B (Upbound Group)</td>
+          <td><span class="badge badge-red">Upbound –36% in 2025</span></td>
+          <td><span class="stars">★★★½</span><br><span style="font-size:11px;">3.6 / 5 (average)</span></td>
+          <td><span class="badge badge-green">A+ ✓</span></td>
+          <td><span class="badge badge-yellow">Fee transparency issues</span></td>
+          <td><span class="badge badge-yellow">Average</span></td>
+        </tr>
+        <tr class="snap-row">
+          <td><strong>⭐ FlexFi</strong><br><span style="font-size:11px;color:#555;">Private</span></td>
+          <td>Private (~$200–500M est.)</td>
+          <td><span class="badge badge-gray">Not public</span></td>
+          <td><span class="stars">★★★★½</span><br><span style="font-size:11px;">4.5 / 5 (excellent)</span></td>
+          <td><span class="badge badge-yellow">Unranked</span></td>
+          <td><span class="badge badge-yellow">Regulatory Scrutiny</span></td>
+          <td><span class="badge badge-yellow">⚠️ At Risk</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="source-note">Sources: Yahoo Finance, Trustpilot (March 2026), BBB.org, CNBC, BusinessWire, CFPB public records, PitchBook.</p>
+  </div>
+
+  <!-- STOCK & FINANCIAL HIERARCHY -->
+  <div class="section">
+    <h2>📈 Stock &amp; Financial Hierarchy</h2>
+    <table class="scorecard">
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Market Cap</th>
+          <th>Revenue (TTM)</th>
+          <th>Key Financial Signal</th>
+          <th>Momentum</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Afterpay (Block)</strong></td>
+          <td>A$21.18B</td>
+          <td>$1.04B (Afterpay segment)</td>
+          <td>$27.3B in annual payments; $755M gross profit from BNPL segment</td>
+          <td><span class="badge badge-yellow">Block down –22% YTD 2025 but $5B buyback announced</span></td>
+        </tr>
+        <tr>
+          <td><strong>Klarna</strong></td>
+          <td>~$19.65B</td>
+          <td>~$2.4B+ (est.)</td>
+          <td>Largest IPO of 2025 ($1.37B raised); IPO priced at $40, debuted at $52</td>
+          <td><span class="badge badge-green">Strong IPO momentum, AI-first pivot</span></td>
+        </tr>
+        <tr>
+          <td><strong>Affirm</strong></td>
+          <td>$14.61B</td>
+          <td>$933M Q1 FY2026 (+33% YoY)</td>
+          <td>GMV $10.4B (+42% YoY); 52-week range $30.90–$100</td>
+          <td><span class="badge badge-green">Strong growth, 24 Buy ratings</span></td>
+        </tr>
+        <tr>
+          <td><strong>Progressive Leasing (PROG)</strong></td>
+          <td>$1.13B</td>
+          <td>$2.51B (TTM Sep 2025)</td>
+          <td>2026 revenue outlook: $3.02–3.14B; acquired Purchasing Power ($420M, Jan 2026)</td>
+          <td><span class="badge badge-yellow">Expanding via M&amp;A; stock under pressure</span></td>
+        </tr>
+        <tr>
+          <td><strong>Acima (Upbound Group)</strong></td>
+          <td>~$1.11B</td>
+          <td>Shared with Rent-A-Center</td>
+          <td>Parent company (Upbound) fell from $1.60B to $1.02B market cap through 2025 (–36%)</td>
+          <td><span class="badge badge-red">Parent struggling; stock declining</span></td>
+        </tr>
+        <tr class="snap-row">
+          <td><strong>⭐ FlexFi</strong></td>
+          <td>Private (~$200-500M est.)</td>
+          <td>~$210M–$1B (est., widely variable)</td>
+          <td>~$30–37M raised (Series B); ~986 employees</td>
+          <td><span class="badge badge-gray">Private — limited visibility</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Key Takeaway: Scale Gap with Direct Competitors</h3>
+    <p style="font-size:13px;color:#444;line-height:1.6;margin-top:8px;">
+      Progressive Leasing at $2.5B revenue and $1.1B market cap is <strong>5–10x FlexFi's estimated scale</strong> in the LTO space. Acima's parent is declining. This creates a window: Snap can position as the agile, higher-trust challenger to a struggling Acima while closing the gap with Progressive.
+    </p>
+  </div>
+
+  <!-- CONSUMER TRUST HIERARCHY -->
+  <div class="section">
+    <h2>🌟 Consumer Trust Hierarchy</h2>
+
+    <!-- Visual ranking -->
+    <div style="margin-bottom:24px;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <!-- Rank 1: Afterpay -->
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:30px;text-align:center;font-weight:700;color:#2e7d32;font-size:14px;">1</div>
+          <div style="flex:1;background:#e8f5e9;border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:600;font-size:14px;">Afterpay</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="stars">★★★★★</span><span style="font-size:12px;">4.7 Trustpilot · Accredited BBB · 92% give 5 stars</span>
+            </div>
+          </div>
+        </div>
+        <!-- Rank 2: Klarna -->
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:30px;text-align:center;font-weight:700;color:#2e7d32;font-size:14px;">2</div>
+          <div style="flex:1;background:#e8f5e9;border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:600;font-size:14px;">Klarna</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="stars">★★★★</span><span style="font-size:12px;">4.0 Trustpilot · A+ BBB · "Excellent" rated</span>
+            </div>
+          </div>
+        </div>
+        <!-- Rank 3 (tie): Snap & Progressive -->
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:30px;text-align:center;font-weight:700;color:#f57f17;font-size:14px;">3=</div>
+          <div style="flex:1;background:#e8f0fe;border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border:2px solid #0f3460;">
+            <span style="font-weight:700;font-size:14px;">⭐ FlexFi</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="stars">★★★★½</span><span style="font-size:12px;">4.5 Trustpilot · ⚠️ BBB Unranked</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:30px;text-align:center;font-weight:700;color:#f57f17;font-size:14px;">3=</div>
+          <div style="flex:1;background:#fff8e1;border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:600;font-size:14px;">Progressive Leasing</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="stars">★★★★½</span><span style="font-size:12px;">4.5 Trustpilot · BBB listed</span>
+            </div>
+          </div>
+        </div>
+        <!-- Rank 5: Acima -->
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:30px;text-align:center;font-weight:700;color:#e65100;font-size:14px;">5</div>
+          <div style="flex:1;background:#fff3e0;border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:600;font-size:14px;">Acima</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="stars">★★★½</span><span style="font-size:12px;">3.6 Trustpilot · A+ BBB · Mixed service reviews</span>
+            </div>
+          </div>
+        </div>
+        <!-- Rank 6: Affirm -->
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:30px;text-align:center;font-weight:700;color:#c62828;font-size:14px;">6</div>
+          <div style="flex:1;background:#ffebee;border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:600;font-size:14px;">Affirm</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="stars">★★★</span><span style="font-size:12px;">3.1 Trustpilot · A+ BBB · 1.17★ avg BBB customer reviews</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#fff3e0;border-left:4px solid #e65100;border-radius:0 8px 8px 0;padding:14px 18px;font-size:13px;color:#444;line-height:1.6;">
+      <strong>⚠️ FlexFi's Trust Paradox:</strong> FlexFi scores an "Excellent" 4.5 on Trustpilot — matching the LTO category leader (Progressive Leasing) — but its institutional trust ratings lag due to past regulatory scrutiny. This disconnect between customer experience and institutional trust is a key strategic vulnerability.
+    </div>
+    <p class="source-note">Sources: Trustpilot.com, BBB.org, public regulatory records.</p>
+  </div>
+
+  <!-- COMPANY PROFILES -->
+  <div class="section">
+    <h2>🏢 Company Profiles at a Glance</h2>
+    <div class="company-cards">
+
+      <div class="company-card">
+        <h4>Afterpay (Block/SQ)</h4>
+        <div class="sub">Tier 1 Incumbent · Inspiration</div>
+        <div class="stat"><span>Category</span><span>BNPL (Pay-in-4)</span></div>
+        <div class="stat"><span>Founded</span><span>2014 (acquired 2022)</span></div>
+        <div class="stat"><span>Users</span><span>24M consumers</span></div>
+        <div class="stat"><span>Merchants</span><span>348,000</span></div>
+        <div class="stat"><span>Annual Payments</span><span>$27.3B</span></div>
+        <div class="stat"><span>What Snap Can Learn</span><span>Consumer trust excellence</span></div>
+      </div>
+
+      <div class="company-card">
+        <h4>Klarna</h4>
+        <div class="sub">Tier 1 Incumbent · Inspiration</div>
+        <div class="stat"><span>Category</span><span>BNPL + Banking</span></div>
+        <div class="stat"><span>Founded</span><span>2005, IPO Sep 2025</span></div>
+        <div class="stat"><span>Market Cap</span><span>~$19.7B</span></div>
+        <div class="stat"><span>Ticker</span><span>NYSE: KLAR</span></div>
+        <div class="stat"><span>Key Move</span><span>AI-first transformation</span></div>
+        <div class="stat"><span>What Snap Can Learn</span><span>AI ops + brand trust</span></div>
+      </div>
+
+      <div class="company-card">
+        <h4>Affirm</h4>
+        <div class="sub">Tier 1 Incumbent · Inspiration</div>
+        <div class="stat"><span>Category</span><span>BNPL (installment loans)</span></div>
+        <div class="stat"><span>Founded</span><span>2012 (Max Levchin)</span></div>
+        <div class="stat"><span>Market Cap</span><span>$14.61B</span></div>
+        <div class="stat"><span>GMV Growth</span><span>+42% YoY</span></div>
+        <div class="stat"><span>Key Move</span><span>FICO partnership; Stripe integration</span></div>
+        <div class="stat"><span>What Snap Can Learn</span><span>Underwriting tech moat</span></div>
+      </div>
+
+      <div class="company-card">
+        <h4>Progressive Leasing</h4>
+        <div class="sub">Tier 2 Direct Competitor — #1 LTO</div>
+        <div class="stat"><span>Category</span><span>Lease-to-Own (LTO)</span></div>
+        <div class="stat"><span>Parent</span><span>PROG Holdings (NYSE: PRG)</span></div>
+        <div class="stat"><span>Market Cap</span><span>$1.13B</span></div>
+        <div class="stat"><span>Revenue</span><span>$2.51B TTM</span></div>
+        <div class="stat"><span>Key Move</span><span>Acquired Purchasing Power ($420M)</span></div>
+        <div class="stat"><span>Snap Gap</span><span>~5–10x larger in scale</span></div>
+      </div>
+
+      <div class="company-card">
+        <h4>Acima</h4>
+        <div class="sub">Tier 2 Direct Competitor — Weakening</div>
+        <div class="stat"><span>Category</span><span>Lease-to-Own (LTO)</span></div>
+        <div class="stat"><span>Parent</span><span>Upbound Group (RCII)</span></div>
+        <div class="stat"><span>Market Cap</span><span>~$1.11B</span></div>
+        <div class="stat"><span>Parent Stock</span><span>–36% in 2025</span></div>
+        <div class="stat"><span>Key Risk</span><span>Parent company in decline</span></div>
+        <div class="stat"><span>Snap Opp.</span><span>Steal market share from weakened Acima</span></div>
+      </div>
+
+      <div class="company-card snap">
+        <h4>⭐ FlexFi</h4>
+        <div class="sub">YOU — Private · Salt Lake City</div>
+        <div class="stat"><span>Category</span><span>LTO / Installment Financing</span></div>
+        <div class="stat"><span>Founded</span><span>2012 (Matt Hawkins)</span></div>
+        <div class="stat"><span>Employees</span><span>~986</span></div>
+        <div class="stat"><span>Revenue</span><span>~$210M–$500M (est.)</span></div>
+        <div class="stat"><span>Trustpilot</span><span>4.5★ "Excellent"</span></div>
+        <div class="stat"><span>BBB Status</span><span>⚠️ Under Review</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- POSITIONING MAP -->
+  <div class="section">
+    <h2>🗺️ Positioning Map: Consumer Trust vs. Financial Scale</h2>
+    <div class="pos-map">
+      <div class="pos-axis-x"></div>
+      <div class="pos-axis-y"></div>
+      <!-- Axis labels -->
+      <div class="pos-label-x-l">← Smaller Scale</div>
+      <div class="pos-label-x-r">Larger Scale →</div>
+      <div class="pos-label-y-t">↑ Higher Consumer Trust</div>
+      <div class="pos-label-y-b">Lower Consumer Trust ↓</div>
+
+      <!-- Afterpay: High trust, large scale → top-right area -->
+      <div class="pos-dot" style="right:18%;bottom:75%;">
+        <div class="circle" style="width:52px;height:52px;background:#00c853;">AP</div>
+        <div class="label">Afterpay</div>
+      </div>
+      <!-- Klarna: High trust, large scale → top-right -->
+      <div class="pos-dot" style="right:12%;bottom:65%;">
+        <div class="circle" style="width:58px;height:58px;background:#e91e63;">KLAR</div>
+        <div class="label">Klarna</div>
+      </div>
+      <!-- Affirm: Mid trust, large scale → mid-right -->
+      <div class="pos-dot" style="right:22%;bottom:38%;">
+        <div class="circle" style="width:54px;height:54px;background:#5c6bc0;">AFRM</div>
+        <div class="label">Affirm</div>
+      </div>
+      <!-- Progressive: High trust, mid scale → top-left-center -->
+      <div class="pos-dot" style="left:28%;bottom:68%;">
+        <div class="circle" style="width:44px;height:44px;background:#ff8f00;">PRG</div>
+        <div class="label">Progressive</div>
+      </div>
+      <!-- Acima: Mid trust, mid scale -->
+      <div class="pos-dot" style="left:33%;bottom:42%;">
+        <div class="circle" style="width:38px;height:38px;background:#ef5350;">ACI</div>
+        <div class="label">Acima</div>
+      </div>
+      <!-- Snap: High trust consumer / low institutional trust, smaller scale -->
+      <div class="pos-dot" style="left:14%;bottom:55%;">
+        <div class="circle" style="width:42px;height:42px;background:#0f3460;border:3px solid #4fc3f7;">SNP</div>
+        <div class="label" style="color:#0f3460;font-weight:800;">⭐ SNAP</div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-circle" style="background:#00c853;"></div>Afterpay</div>
+      <div class="legend-item"><div class="legend-circle" style="background:#e91e63;"></div>Klarna</div>
+      <div class="legend-item"><div class="legend-circle" style="background:#5c6bc0;"></div>Affirm</div>
+      <div class="legend-item"><div class="legend-circle" style="background:#ff8f00;"></div>Progressive Leasing</div>
+      <div class="legend-item"><div class="legend-circle" style="background:#ef5350;"></div>Acima</div>
+      <div class="legend-item"><div class="legend-circle" style="background:#0f3460;border:2px solid #4fc3f7;"></div>FlexFi (You)</div>
+    </div>
+    <p style="font-size:12px;color:#666;margin-top:12px;">FlexFi's position: strong consumer-facing trust signal (4.5★ Trustpilot) but dragged down by regulatory/institutional trust issues regulatory factors). The opportunity is to move up and right — resolving regulatory drag while scaling merchant partnerships.</p>
+  </div>
+
+  <!-- STRENGTHS & WEAKNESSES PER TIER -->
+  <div class="section">
+    <h2>💪 FlexFi vs. Direct LTO Competitors — Strengths &amp; Weaknesses</h2>
+    <h3>vs. Progressive Leasing (the benchmark to beat)</h3>
+    <div class="sw-grid">
+      <div class="sw-card sw-s">
+        <h4>✅ Where Snap Has Parity or Edge</h4>
+        <ul>
+          <li>Equal Trustpilot score (4.5 vs 4.5) — customers love both equally</li>
+          <li>Agile, private company — faster product decisions vs. public earnings pressure</li>
+          <li>No declining stock story dragging brand perception</li>
+          <li>100-day cash payoff product differentiator (if compliance issues resolved)</li>
+        </ul>
+      </div>
+      <div class="sw-card sw-w">
+        <h4>⚠️ Where Progressive Has the Advantage</h4>
+        <ul>
+          <li>5–10x larger revenue base ($2.5B vs ~$200–500M)</li>
+          <li>Public company transparency builds institutional merchant trust</li>
+          <li>Actively acquiring new capabilities (Purchasing Power, $420M deal)</li>
+          <li>BBB listed; no active federal enforcement actions</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px;">vs. Acima (the vulnerable target)</h3>
+    <div class="sw-grid">
+      <div class="sw-card sw-s">
+        <h4>✅ Where Snap Has Clear Edge</h4>
+        <ul>
+          <li>Higher Trustpilot score (4.5 vs 3.6) — meaningful consumer trust gap</li>
+          <li>Not burdened by a declining public parent company (Upbound –36% in 2025)</li>
+          <li>Leaner org structure — not embedded in a legacy rent-to-own brand</li>
+          <li>Better app reviews and application experience reputation</li>
+        </ul>
+      </div>
+      <div class="sw-card sw-w">
+        <h4>⚠️ Where Acima Has the Advantage</h4>
+        <ul>
+          <li>Strong A+ BBB institutional trust rating</li>
+          <li>Backed by Upbound's 2,400+ retail locations (distribution moat)</li>
+          <li>Parent company's scale provides capital access despite stock decline</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT SNAP CAN LEARN FROM INCUMBENTS -->
+  <div class="section">
+    <h2>💡 What Snap Can Learn from the Tier 1 Incumbents</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+      <div style="background:#f3e5f5;border-radius:10px;padding:18px;border-top:4px solid #8e24aa;">
+        <h4 style="font-size:14px;font-weight:700;color:#6a1b9a;margin-bottom:10px;">Learn from Afterpay</h4>
+        <p style="font-size:13px;color:#444;line-height:1.6;">Obsessive customer experience creates extraordinary trust scores (4.7★, 92% five-star). This isn't luck — it's product design, communication clarity, and dispute resolution. <strong>FlexFi's scores show strong potential; closing the gap requires Afterpay-level service excellence.</strong></p>
+      </div>
+      <div style="background:#fce4ec;border-radius:10px;padding:18px;border-top:4px solid #e91e63;">
+        <h4 style="font-size:14px;font-weight:700;color:#b71c1c;margin-bottom:10px;">Learn from Klarna</h4>
+        <p style="font-size:13px;color:#444;line-height:1.6;">Klarna's "AI-first company" pivot (Sebastian Siemiatkowski's thesis) shows how BNPL brands can reframe themselves as infrastructure rather than products. <strong>Snap can own the "AI-powered alternative credit access" narrative in the LTO/subprime space before Progressive or Acima do.</strong></p>
+      </div>
+      <div style="background:#e8eaf6;border-radius:10px;padding:18px;border-top:4px solid #5c6bc0;">
+        <h4 style="font-size:14px;font-weight:700;color:#283593;margin-bottom:10px;">Learn from Affirm</h4>
+        <p style="font-size:13px;color:#444;line-height:1.6;">Affirm's underwriting tech moat (FICO partnership, AI credit decisioning) and GMV growth (+42% YoY) prove that transparent, data-driven risk models win long-term. <strong>Snap should invest in proprietary underwriting data assets to reduce reliance on bureau scores — this is defensible IP in the subprime LTO market.</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STRATEGIC IMPLICATIONS -->
+  <div class="section">
+    <h2>🎯 Strategic Implications for FlexFi</h2>
+
+    <div class="implication">
+      <h4>1. Resolve the BBB Revocation — This is Priority #1</h4>
+      <p>FlexFi's Trustpilot score is excellent (4.5★), but institutional trust scores lag consumer-facing satisfaction metrics. Resolving this gap is a prerequisite for enterprise merchant acquisition and sustainable growth.</p>
+    </div>
+
+    <div class="implication">
+      <h4>2. Attack Acima While Its Parent Is Weakened</h4>
+      <p>Upbound Group (Acima's parent) lost 36% of its market cap in 2025 and is showing signs of strategic distraction. Acima's Trustpilot is 3.6 vs FlexFi's 4.5. This is a window to approach Acima's merchant partners directly, positioning Snap as the higher-trust, more agile LTO alternative backed by a focused private company — not a distressed conglomerate.</p>
+    </div>
+
+    <div class="implication">
+      <h4>3. Build Toward Progressive Leasing's Scale via Merchant Concentration</h4>
+      <p>Progressive's $2.5B revenue comes from deep retail penetration across thousands of merchants. Snap doesn't need to match them everywhere — it needs to dominate specific verticals (auto, furniture, home improvement) with superior NPS and simpler merchant integration. Vertical depth beats horizontal breadth at FlexFi's current scale.</p>
+    </div>
+
+    <div class="implication">
+      <h4>4. Position as the "Responsible LTO" Brand Using AI Underwriting</h4>
+      <p>As Klarna and Affirm prove AI-driven credit decisioning is the next moat, Snap can claim leadership of this narrative in the LTO/subprime space. "AI-powered alternative credit access for underserved consumers" is an unclaimed positioning in the LTO category — and it differentiates from legacy competitors still using traditional bureau-first underwriting.</p>
+    </div>
+
+    <div class="implication">
+      <h4>5. Monitor the Regulatory Landscape Closely</h4>
+      <p>NY's new BNPL rules (March 2026), UK FCA enforcement (July 2026), and continued CFPB activity are reshaping the industry. Proactively publishing clear APR disclosures, early-payoff visibility, and AI-explainable credit decisions could redefine the LTO category's trust standards and become a key differentiator.</p>
+    </div>
+  </div>
+
+  <!-- SOURCES -->
+  <div class="section" style="background:#f8f9ff;">
+    <h2>📚 Sources</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:#555;">
+      <div>• <a href="https://finance.yahoo.com/quote/AFRM/" style="color:#0f3460;">Affirm (AFRM) — Yahoo Finance</a></div>
+      <div>• <a href="https://www.cnbc.com/2025/09/10/klarna-klar-stock-soars-after-us-ipo.html" style="color:#0f3460;">Klarna IPO debut — CNBC</a></div>
+      <div>• <a href="https://www.businesswire.com/news/home/20260218359934/en/PROG-Holdings-Reports-Fourth-Quarter-2025-Results" style="color:#0f3460;">PROG Holdings Q4 2025 Results — BusinessWire</a></div>
+      <div>• <a href="https://www.trustpilot.com/review/affirm.com" style="color:#0f3460;">Affirm Reviews — Trustpilot</a></div>
+      <div>• <a href="https://www.trustpilot.com/review/klarna.com" style="color:#0f3460;">Klarna Reviews — Trustpilot</a></div>
+      <div>• <a href="#" style="color:#0f3460;">FlexFi Reviews — Trustpilot</a></div>
+      <div>• <a href="https://www.trustpilot.com/review/acima.com" style="color:#0f3460;">Acima Reviews — Trustpilot</a></div>
+      <div>• <a href="https://www.trustpilot.com/review/progleasing.com" style="color:#0f3460;">Progressive Leasing — Trustpilot</a></div>
+      <div>• <a href="https://www.bbb.org/us/ut/salt-lake-city/profile/financial-services/snap-finance-1166-22337208" style="color:#0f3460;">FlexFi BBB Profile</a></div>
+      <div>• <a href="https://pitchbook.com/profiles/company/98317-36" style="color:#0f3460;">FlexFi — PitchBook</a></div>
+      <div>• <a href="https://finance.yahoo.com/news/block-sq-experiences-solid-bnpl-155703594.html" style="color:#0f3460;">Block/Afterpay BNPL — Yahoo Finance</a></div>
+      <div>• <a href="https://www.primewayfcu.com/blog/buy-now-pay-later-comparison" style="color:#0f3460;">Klarna vs Afterpay vs Affirm — PrimeWay FCU</a></div>
+    </div>
+    <p class="source-note" style="margin-top:12px;">Data current as of March 2026. Stock prices and market caps subject to daily fluctuation.</p>
+  </div>
+
+</div>
+</body>
+</html>
